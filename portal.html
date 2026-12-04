@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueueMind AI - Main Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7ff;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+header p {
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 20px 35px;
+}
+
+.hero h1 {
+    font-size: 36px;
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 20px auto 70px;
+    padding: 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 30px 22px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+}
+
+.card .icon {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.card h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: #1e3a8a;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 45px;
+    margin-bottom: 22px;
+}
+
+.card a {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.card a:hover {
+    background: #1d4ed8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #172554;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .hero h1 {
+        font-size: 28px;
+    }
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">QueueMind <span>AI</span></div>
+    <p>Smart Queue Management System</p>
+</header>
+
+<section class="hero">
+    <h1>Welcome to QueueMind AI</h1>
+    <p>
+        Smarter Queues. Better Service.<br>
+        Manage visitors, tokens and waiting time in one place.
+    </p>
+</section>
+
+<div class="container">
+    <div class="cards">
+
+        <div class="card">
+            <div class="icon">🏠</div>
+            <h2>Home Page</h2>
+            <p>Explore the QueueMind AI home page.</p>
+            <a href="index.html">Open Home</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">🎫</div>
+            <h2>Visitor Registration</h2>
+            <p>Register visitors and generate queue tokens.</p>
+            <a href="register.html">Register Now</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">📊</div>
+            <h2>Admin Dashboard</h2>
+            <p>Manage visitors, counters and queue analytics.</p>
+            <a href="Admin.html">Open Admin</a>
+        </div>
+
+        <div class="card">
+            <div class="icon">📺</div>
+            <h2>Live Display</h2>
+            <p>View currently serving tokens and waiting visitors.</p>
+            <a href="display.html">View Display</a>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    © 2026 QueueMind AI | Intelligent Queue Management System
+</footer>
+
+</body>
+</html>

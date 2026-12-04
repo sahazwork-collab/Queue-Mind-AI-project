@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueueMind AI - Admin Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f6ff;
+    color: #252b45;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+/* TOP NAVBAR */
+header {
+    background: white;
+    padding: 18px 25px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: #263d91;
+}
+
+.logo span {
+    color: #7855e9;
+}
+
+.header-right {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* NAVIGATION */
+.navigation {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.navigation a {
+    text-decoration: none;
+    background: white;
+    padding: 11px 22px;
+    border-radius: 30px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.navigation a.active {
+    background: #3479dc;
+    color: white;
+}
+
+/* WELCOME SECTION */
+.welcome {
+    background: white;
+    border-radius: 17px;
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+}
+
+.welcome h2 {
+    font-size: 22px;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.live {
+    background: #e7f9ef;
+    color: #16a05a;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* SUMMARY CARDS */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 17px;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card p {
+    font-size: 13px;
+    color: #8490a7;
+}
+
+.card-icon {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 17px;
+}
+
+.blue-icon { background: #e7f0ff; color: #3479dc; }
+.orange-icon { background: #fff1dc; color: #ed941f; }
+.green-icon { background: #e2f8ed; color: #13aa75; }
+.pink-icon { background: #ffe8f0; color: #e64f88; }
+
+.card h2 {
+    font-size: 32px;
+    margin-top: 15px;
+    color: #252b45;
+}
+
+.card small {
+    color: #a0a9bb;
+    font-size: 11px;
+}
+
+/* SECTION */
+.section-title {
+    font-size: 19px;
+    margin: 25px 0 15px;
+}
+
+/* ACTIONS */
+.actions {
+    background: white;
+    padding: 20px;
+    border-radius: 17px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+}
+
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 9px;
+    background: #3479dc;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover {
+    opacity: 0.88;
+}
+
+.complete-btn {
+    background: #13aa75;
+}
+
+.refresh-btn {
+    background: #eef2ff;
+    color: #435b9c;
+}
+
+#message {
+    color: #64748b;
+    font-size: 13px;
+    margin: 12px 5px;
+}
+
+#calledVisitor {
+    background: linear-gradient(120deg,#eaf2ff,#f1edff);
+    padding: 22px;
+    border-radius: 14px;
+    margin-top: 15px;
+    text-align: center;
+    display: none;
+}
+
+#calledToken {
+    font-size: 38px;
+    color: #3479dc;
+    margin: 10px;
+}
+
+/* ANALYTICS */
+.analytics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.analytics-card {
+    background: white;
+    padding: 23px;
+    border-radius: 17px;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+}
+
+.analytics-card h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    font-size: 31px;
+    font-weight: 800;
+    color: #3479dc;
+    margin-bottom: 8px;
+}
+
+.analytics-card p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* PROGRESS BARS */
+.bar-row {
+    margin-bottom: 17px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.bar-bg {
+    width: 100%;
+    height: 9px;
+    background: #edf0f7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    background: #4788ed;
+    border-radius: 20px;
+    width: 0%;
+    transition: width .4s;
+}
+
+.emergency-bar { background: #ef5365; }
+.high-bar { background: #f4a43b; }
+.normal-bar { background: #4788ed; }
+
+/* VISITOR TABLE */
+.table-box {
+    background: white;
+    padding: 23px;
+    border-radius: 17px;
+    box-shadow: 0 4px 20px rgba(30,40,100,0.04);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#visitorSearch {
+    width: 100%;
+    padding: 13px 15px;
+    margin: 18px 0 10px;
+    border: 1px solid #e5e9f2;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+}
+
+#visitorSearch:focus {
+    border-color: #4788ed;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+    margin-top: 10px;
+}
+
+th, td {
+    padding: 16px 13px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+th {
+    color: #8190a7;
+    background: #f8f9fd;
+}
+
+td {
+    color: #44506a;
+}
+
+footer {
+    text-align: center;
+    color: #9aa4b5;
+    font-size: 12px;
+    padding: 25px;
+}
+
+@media(max-width:850px) {
+    .summary {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px) {
+    body { padding: 12px; }
+
+    header { padding: 16px; }
+
+    .logo { font-size: 19px; }
+
+    .header-right { font-size: 11px; }
+
+    .navigation a {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .welcome { padding: 18px; }
+
+    .welcome h2 { font-size: 18px; }
+
+    .summary {
+        grid-template-columns: repeat(2,1fr);
+        gap: 11px;
+    }
+
+    .card { padding: 16px; }
+
+    .card h2 { font-size: 25px; }
+
+    .analytics {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-card { padding: 18px; }
+
+    .actions { padding: 15px; }
+
+    button {
+        padding: 11px 13px;
+        font-size: 12px;
+    }
+
+    .table-box { padding: 15px; }
+}
+.qr-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.qr-modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    width: 320px;
+}
+
+#qrcode {
+    display: flex;
+    justify-content: center;
+    margin: 20px;
+    .qr-modal-content {
+    position: relative;
+    z-index: 10000;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">QueueMind <span>AI.</span></div>
+
+    <div class="header-right">
+        <div>● Admin Panel | Live System</div>
+        <h3 id="liveClock">00:00:00</h3>
+        <button onclick="showQR()">Generate QR Code</button>
+    </div>
+</header>
+
+<nav class="navigation">
+    <a href="index.html">Home</a>
+    <a href="register.html">Registration</a>
+    <a href="Admin.html" class="active">Dashboard</a>
+    <a href="display.html">Live Display</a>
+</nav>
+
+<section class="welcome">
+    <div>
+        <h2>Queue Management Dashboard</h2>
+        <p>Monitor visitors and manage your service queue in real time.</p>
+    </div>
+    <span class="live">● LIVE</span>
+</section>
+
+<section class="summary">
+
+    <div class="card">
+        <div class="card-top">
+            <p>Total Visitors</p>
+            <div class="card-icon blue-icon">♙</div>
+        </div>
+        <h2 id="totalVisitors">0</h2>
+        <small>Registered visitors</small>
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <p>Waiting</p>
+            <div class="card-icon orange-icon">◷</div>
+        </div>
+        <h2 id="waitingVisitors">0</h2>
+        <small>Customers in queue</small>
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <p>Serving</p>
+            <div class="card-icon green-icon">✓</div>
+        </div>
+        <h2 id="servingVisitors">0</h2>
+        <small>Currently being served</small>
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <p>Completed</p>
+            <div class="card-icon pink-icon">★</div>
+        </div>
+        <h2 id="completedVisitors">0</h2>
+        <small>Visitors completed</small>
+    </div>
+
+</section>
+
+<section class="actions">
+    <h3>Queue Controls</h3>
+    <br>
+
+    <button onclick="callNext()">➜ Call Next Visitor</button>
+
+    <button class="complete-btn" onclick="completeVisitor()">
+        ✓ Complete Visitor
+    </button>
+
+    <button class="refresh-btn" onclick="loadVisitors()">
+        ↻ Refresh
+    </button>
+
+    <p id="message">Loading visitors...</p>
+
+    <div id="calledVisitor">
+        <h3>NOW SERVING</h3>
+        <h1 id="calledToken">---</h1>
+        <h3 id="calledName">---</h3>
+        <p id="calledPriority">---</p>
+    </div>
+</section>
+
+<h2 class="section-title">Queue Analytics</h2>
+
+<section class="analytics">
+
+    <div class="analytics-card">
+        <h3>Average Service Time</h3>
+        <div class="metric" id="averageTime">--</div>
+        <p>Average time taken per visitor</p>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Predicted Waiting Time</h3>
+        <div class="metric" id="predictedWait">--</div>
+        <p>Estimated waiting time in minutes</p>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Visitor Status Analysis</h3>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>Waiting</span>
+                <span id="waitingNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar" id="waitingBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>Serving</span>
+                <span id="servingNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar" id="servingBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>Completed</span>
+                <span id="completedNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar" id="completedBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Service Type Analysis</h3>
+        <div id="serviceChart">No service data available.</div>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Priority-wise Analytics</h3>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>🔴 Emergency</span>
+                <span id="emergencyNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar emergency-bar" id="emergencyBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>🟠 High Priority</span>
+                <span id="highNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar high-bar" id="highBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">
+                <span>🔵 Normal</span>
+                <span id="normalNumber">0</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar normal-bar" id="normalBar"></div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="table-box">
+
+    <div class="table-heading">
+        <h2>Registered Visitors</h2>
+        <span class="live">Visitor Records</span>
+    </div>
+
+    <input
+        type="text"
+        id="visitorSearch"
+        placeholder="Search visitor name or token..."
+        oninput="searchVisitors()"
+    >
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Name</th>
+                    <th>Service</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="visitorTable">
+                <tr>
+                    <td colspan="5">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<footer>
+    QueueMind AI © 2026 | Smart Queue Management System
+</footer>
+
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+let allVisitors = [];
+
+// LOAD VISITORS
+async function loadVisitors() {
+    try {
+        const response = await fetch(API + "/api/visitors");
+        if (!response.ok) throw new Error("Unable to load visitors");
+
+        const data = await response.json();
+        allVisitors = data.visitors || [];
+
+        updateDashboard();
+        displayVisitors();
+        loadPrediction();
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Backend connection failed. Check Flask.";
+        console.error(error);
+    }
+}
+
+// UPDATE DASHBOARD
+function updateDashboard() {
+    const waiting = allVisitors.filter(v => v.status === "Waiting").length;
+    const serving = allVisitors.filter(v => v.status === "Serving").length;
+    const completed = allVisitors.filter(v => v.status === "Completed").length;
+
+    document.getElementById("totalVisitors").textContent = allVisitors.length;
+    document.getElementById("waitingVisitors").textContent = waiting;
+    document.getElementById("servingVisitors").textContent = serving;
+    document.getElementById("completedVisitors").textContent = completed;
+
+    document.getElementById("waitingNumber").textContent = waiting;
+    document.getElementById("servingNumber").textContent = serving;
+    document.getElementById("completedNumber").textContent = completed;
+
+    const total = Math.max(allVisitors.length, 1);
+
+    document.getElementById("waitingBar").style.width = (waiting / total * 100) + "%";
+    document.getElementById("servingBar").style.width = (serving / total * 100) + "%";
+    document.getElementById("completedBar").style.width = (completed / total * 100) + "%";
+
+    updatePriorityChart();
+    updateServiceChart();
+}
+
+// PRIORITY ANALYTICS
+function updatePriorityChart() {
+    const emergency = allVisitors.filter(v => (v.priority || "Normal").toLowerCase() === "emergency").length;
+    const high = allVisitors.filter(v => (v.priority || "Normal").toLowerCase() === "high").length;
+    const normal = allVisitors.filter(v => (v.priority || "Normal").toLowerCase() === "normal").length;
+
+    document.getElementById("emergencyNumber").textContent = emergency;
+    document.getElementById("highNumber").textContent = high;
+    document.getElementById("normalNumber").textContent = normal;
+
+    const total = Math.max(allVisitors.length, 1);
+
+    document.getElementById("emergencyBar").style.width = (emergency / total * 100) + "%";
+    document.getElementById("highBar").style.width = (high / total * 100) + "%";
+    document.getElementById("normalBar").style.width = (normal / total * 100) + "%";
+}
+
+// SERVICE ANALYTICS
+function updateServiceChart() {
+    const chart = document.getElementById("serviceChart");
+    chart.innerHTML = "";
+
+    const services = {};
+
+    allVisitors.forEach(visitor => {
+        const service = visitor.service || "Other";
+        services[service] = (services[service] || 0) + 1;
+    });
+
+    if (Object.keys(services).length === 0) {
+        chart.textContent = "No service data available";
+        return;
+    }
+
+    Object.entries(services).forEach(([service, count]) => {
+        const row = document.createElement("p");
+        row.textContent = service + " : " + count;
+        chart.appendChild(row);
+    });
+}
+
+// DISPLAY VISITORS
+function displayVisitors() {
+    const table = document.getElementById("visitorTable");
+    table.innerHTML = "";
+
+    if (allVisitors.length === 0) {
+        table.innerHTML = '<tr><td colspan="6">No visitors available</td></tr>';
+        return;
+    }
+
+    allVisitors.forEach(visitor => {
+        const row = document.createElement("tr");
+
+        [
+            visitor.token || "-",
+            visitor.name || "-",
+            visitor.service || "-",
+            visitor.priority || "Normal",
+            visitor.status || "-"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+    });
+}
+
+// SEARCH VISITORS
+function searchVisitors() {
+    const search = document.getElementById("visitorSearch");
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const keyword = this.value.toLowerCase();
+
+        const filtered = allVisitors.filter(visitor =>
+            (visitor.name || "").toLowerCase().includes(keyword) ||
+            (visitor.token || "").toLowerCase().includes(keyword) ||
+            (visitor.service || "").toLowerCase().includes(keyword)
+        );
+
+        const table = document.getElementById("visitorTable");
+        table.innerHTML = "";
+
+        filtered.forEach(visitor => {
+            const row = document.createElement("tr");
+
+            [
+                visitor.token || "-",
+                visitor.name || "-",
+                visitor.service || "-",
+                visitor.priority || "Normal",
+                visitor.status || "-"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    });
+}
+
+// WAITING TIME PREDICTION
+async function loadPrediction() {
+    try {
+        const response = await fetch(API + "/api/predict-wait");
+        const data = await response.json();
+
+        document.getElementById("averageTime").textContent =
+            data.average_service_time !== undefined
+                ? Number(data.average_service_time).toFixed(2) + " min" : "--";
+
+        document.getElementById("predictedWait").textContent =
+            data.predicted_wait !== undefined
+                ? data.predicted_wait + " min" : "--";
+
+    } catch (error) {
+        console.error("Prediction error:", error);
+    }
+}
+
+// CALL NEXT
+async function callNext() {
+    try {
+        const response = await fetch(API + "/api/call-next", { method: "POST" });
+        const data = await response.json();
+
+        document.getElementById("message").textContent =
+            data.message || "Next visitor called";
+
+        await loadVisitors();
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to call next visitor";
+        console.error(error);
+    }
+}
+
+// COMPLETE VISITOR
+async function completeVisitor() {
+    try {
+        const response = await fetch(API + "/api/complete", { method: "POST" });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || "Unable to complete visitor");
+
+        document.getElementById("message").textContent =
+            data.message || "Visitor completed successfully.";
+
+        document.getElementById("calledVisitor").style.display = "none";
+        await loadVisitors();
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to complete visitor. Check backend.";
+        console.error(error);
+    }
+}
+
+// LIVE CLOCK
+function updateClock() {
+    const clock = document.getElementById("liveClock");
+
+    if (clock) {
+        clock.textContent = new Date().toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
+    }
+}
+
+// QR CODE
+function showQR() {
+    const modal = document.getElementById("qrModal");
+    const qrBox = document.getElementById("qrcode");
+
+    const registrationUrl =
+        new URL("register.html", window.location.href).href;
+
+    qrBox.innerHTML = "";
+
+    const img = document.createElement("img");
+    img.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+        encodeURIComponent(registrationUrl);
+    img.alt = "Visitor Registration QR Code";
+
+    qrBox.appendChild(img);
+    document.getElementById("qrLink").textContent = registrationUrl;
+    modal.style.display = "flex";
+}
+
+function closeQR() {
+    document.getElementById("qrModal").style.display = "none";
+    document.getElementById("qrcode").innerHTML = "";
+}
+
+// LIVE CROWD PREDICTION
+async function loadCrowdPrediction() {
+    try {
+        const response = await fetch(API + "/api/crowd-prediction");
+        if (!response.ok) throw new Error("Crowd prediction failed");
+
+        const data = await response.json();
+
+        document.getElementById("crowdLevel").textContent = data.crowd_level;
+        document.getElementById("crowdVisitors").textContent =
+            "Active Visitors: " + data.active_visitors;
+        document.getElementById("crowdRecommendation").textContent =
+            data.recommendation;
+
+    } catch (error) {
+        document.getElementById("crowdLevel").textContent = "Unavailable";
+        console.error(error);
+    }
+}
+
+// LOAD AUTOMATIC COUNTERS
+async function loadCounters() {
+    try {
+        const response = await fetch(API + "/api/counters");
+
+        if (!response.ok) {
+            throw new Error("Unable to load counters");
+        }
+
+        const data = await response.json();
+        const container = document.getElementById("counterContainer");
+
+        container.innerHTML = "";
+
+        (data.counters || []).forEach(counter => {
+            const card = document.createElement("div");
+
+            card.style.padding = "15px";
+            card.style.margin = "10px 0";
+            card.style.border = "1px solid #ddd";
+            card.style.borderRadius = "10px";
+
+            const visitorName =
+                typeof counter.visitor === "object"
+                    ? counter.visitor?.name || "-"
+                    : counter.visitor || "-";
+
+            const tokenNumber =
+                counter.token ||
+                (typeof counter.visitor === "object"
+                    ? counter.visitor?.token
+                    : null) || "-";
+
+            card.innerHTML = `
+                <h3>Counter ${counter.counter}</h3>
+                <p>Status: ${counter.status || "Available"}</p>
+                <p>Token No: ${tokenNumber}</p>
+                <p>Visitor Name: ${visitorName}</p>
+                <p>Priority: ${counter.priority || "-"}</p>
+            `;
+
+            container.appendChild(card);
+        });
+
+        const button = document.createElement("button");
+        button.textContent = "Allocate Next Visitor";
+        button.onclick = allocateNextVisitor;
+        container.appendChild(button);
+
+    } catch (error) {
+        document.getElementById("counterContainer").textContent =
+            "Error: " + error.message;
+
+        console.error(error);
+    }
+}
+
+// ALLOCATE NEXT VISITOR
+async function allocateNextVisitor() {
+    try {
+        const response = await fetch(API + "/api/allocate-counter", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        document.getElementById("message").textContent =
+            data.message || "Counter allocation completed";
+
+        await loadCounters();
+        await loadVisitors();
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("message").textContent =
+            "Unable to allocate visitor";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    loadCounters();
+    setInterval(loadCounters, 5000);
+});
+
+// START DASHBOARD AFTER HTML LOADS
+document.addEventListener("DOMContentLoaded", function () {
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    searchVisitors();
+    loadVisitors();
+    setInterval(loadVisitors, 60000);
+
+    loadCrowdPrediction();
+    setInterval(loadCrowdPrediction, 5000);
+
+    loadCounters();
+    setInterval(loadCounters, 5000);
+});
+</script>
+<div id="qrModal" class="qr-modal" style="display:none;">
+    <div class="qr-modal-content">
+        <button type="button" onclick="closeQR()">✕ Close</button>
+        <h2>Visitor Registration</h2>
+        <p>Scan this QR code to register</p>
+        <div id="qrcode"></div>
+        <p id="qrLink"></p>
+    </div>
+</div>
+<div class="stat-card">
+    <h3>Live Crowd Prediction</h3>
+    <h2 id="crowdLevel">Loading...</h2>
+    <p id="crowdVisitors">Active Visitors: --</p>
+    <p id="crowdRecommendation">Checking crowd...</p>
+</div>
+<!-- AUTOMATIC COUNTER STATUS -->
+<div class="counter-section">
+    <h2>Automatic Counter Allocation</h2>
+    <div id="counterContainer">
+        Loading counters...
+    </div>
+</div>
+
+</body>
+</html>

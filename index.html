@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueMind AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">QueueMind <span>AI</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#register">Register</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+    </nav>
+    <button class="login-btn" onclick="location.href='#register'">
+        Get Started
+    </button>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tagline">SMARTER QUEUES. BETTER SERVICE.</p>
+        <h1>
+            Spend Less Time Waiting.
+            <span>Live Smarter.</span>
+        </h1>
+        <p class="description">
+            QueueMind AI helps you check live queues,
+            predict waiting times and find less crowded
+            public service centres.
+        </p>
+        <button class="primary-btn" onclick="location.href='#register'">
+            Explore Services
+        </button>
+    </div>
+
+    <div class="hero-card">
+        <div class="card-top">
+            <span>Live Queue Overview</span>
+            <span class="live">● LIVE</span>
+        </div>
+
+        <h2 id="averageWait">--</h2>
+        <p>Estimated Waiting Time (Minutes)</p>
+
+        <div class="stats">
+            <div>
+                <h3 id="waitingCount">--</h3>
+                <p>Waiting Visitors</p>
+            </div>
+            <div>
+                <h3 id="counterCount">03</h3>
+                <p>Active Counters</p>
+            </div>
+        </div>
+
+        <p id="connectionStatus">Connecting to server...</p>
+    </div>
+</section>
+
+<section class="registration" id="register">
+    <h2>Visitor Registration</h2>
+    <p>Register now and get your queue token.</p>
+
+    <form id="visitorForm">
+
+        <input
+            type="text"
+            id="visitorName"
+            placeholder="Enter your full name"
+            required
+        >
+
+        <select id="serviceType" required>
+            <option value="">Select Service</option>
+            <option value="Banking">Banking</option>
+            <option value="Hospital">Hospital</option>
+            <option value="Government Office">Government Office</option>
+            <option value="Customer Service">Customer Service</option>
+        </select>
+
+        <select id="visitorPriority" required>
+            <option value="">Select Visitor Priority</option>
+            <option value="Emergency">Emergency</option>
+            <option value="High">High Priority</option>
+            <option value="Normal">Normal</option>
+        </select>
+
+        <button type="submit">Register Now</button>
+    </form>
+
+    <div id="registrationResult"></div>
+</section>
+
+<section class="about" id="about">
+    <h2>Why QueueMind AI?</h2>
+    <p>
+        We use Artificial Intelligence and real-time
+        technology to make public services more efficient.
+    </p>
+</section>
+
+<section class="features" id="features">
+    <h2>Our Features</h2>
+
+    <div class="feature-grid">
+        <div class="feature">
+            <h3>Live Queue Tracking</h3>
+            <p>Monitor current waiting queues.</p>
+        </div>
+
+        <div class="feature">
+            <h3>AI Predictions</h3>
+            <p>Estimate waiting times intelligently.</p>
+        </div>
+
+        <div class="feature">
+            <h3>Priority Queue</h3>
+            <p>Manage visitors based on priority levels.</p>
+        </div>
+
+        <div class="feature">
+            <h3>Smart Recommendations</h3>
+            <p>Find less crowded service centres.</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 QueueMind AI. All rights reserved.</p>
+</footer>
+
+<script>
+
+// UPDATE DASHBOARD
+async function updateQueueDashboard() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/queue"
+        );
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("averageWait").textContent =
+            data.predicted_wait ?? "--";
+
+        document.getElementById("waitingCount").textContent =
+            data.waiting_visitors ?? 0;
+
+        document.getElementById("counterCount").textContent =
+            data.active_counters ?? 3;
+
+        document.getElementById("connectionStatus").textContent =
+            "● Connected to QueueMind AI";
+
+    } catch (error) {
+        document.getElementById("connectionStatus").textContent =
+            "● Backend connection failed";
+        console.log(error);
+    }
+}
+
+
+// VISITOR REGISTRATION
+document.getElementById("visitorForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById("visitorName").value.trim();
+        const service = document.getElementById("serviceType").value;
+        const priority = document.getElementById("visitorPriority").value;
+
+        const result = document.getElementById("registrationResult");
+
+        result.textContent = "Registering visitor...";
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/register",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        service: service,
+                        priority: priority
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Registration failed");
+            }
+
+            const visitor = data.visitor;
+
+            if (!visitor) {
+                throw new Error("Visitor details were not returned.");
+            }
+
+            result.innerHTML =
+                "<h3>Registration Successful!</h3>" +
+                "<p>Your Token: <strong>" +
+                visitor.token +
+                "</strong></p>" +
+                "<p>Name: " + visitor.name + "</p>" +
+                "<p>Service: " + visitor.service + "</p>" +
+                "<p>Priority: <strong>" +
+                (visitor.priority || "Normal") +
+                "</strong></p>";
+
+            document.getElementById("visitorForm").reset();
+
+            updateQueueDashboard();
+
+        } catch (error) {
+            result.textContent =
+                error.message || "Registration failed. Try again.";
+            console.log(error);
+        }
+    }
+);
+
+
+// AUTOMATIC DASHBOARD REFRESH
+updateQueueDashboard();
+setInterval(updateQueueDashboard, 5000);
+
+</script>
+
+<script src="script.js"></script>
+
+</body>
+</html>

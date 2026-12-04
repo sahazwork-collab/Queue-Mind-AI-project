@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueMind AI - Visitor Registration</title>
+
+    <link rel="stylesheet" href="register.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <h1>QueueMind <span>AI</span></h1>
+        <p class="subtitle">Smart Queue Management System</p>
+
+        <div class="qr-section">
+            <h2>Scan to Register</h2>
+            <p>Scan this QR code to open visitor registration.</p>
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="register-card">
+
+            <h2>Visitor Registration</h2>
+            <p>Enter your details to get your queue token.</p>
+
+            <form id="registrationForm">
+
+                <label>Full Name</label>
+                <input
+                    type="text"
+                    id="visitorName"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label>Select Service</label>
+                <select id="service" required>
+                    <option value="">Choose a service</option>
+                    <option value="General Enquiry">General Enquiry</option>
+                    <option value="Document Verification">Document Verification</option>
+                    <option value="Payment">Payment</option>
+                    <option value="Customer Support">Customer Support</option>
+                </select>
+
+                <button type="submit" id="registerButton">
+                    Generate My Token
+                </button>
+
+            </form>
+
+            <div id="result"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // Generate QR Code
+new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href,
+    width: 180,
+    height: 180
+});
+
+let tokenTimer = null;
+let notificationTimer = null;
+let visitorToken = null;
+let notified = false;
+
+// SEND VISITOR NOTIFICATION
+function sendVisitorNotification(title, message) {
+    if ("Notification" in window &&
+        Notification.permission === "granted") {
+
+        new Notification(title, {
+            body: message
+        });
+    } else {
+        const result = document.getElementById("result");
+        const notice = document.createElement("p");
+
+        notice.textContent = title + " - " + message;
+        notice.style.cssText =
+            "background:#eaf2ff;padding:12px;margin-top:12px;border-radius:10px;color:#1746a2;";
+
+        result.appendChild(notice);
+    }
+}
+
+// CHECK VISITOR STATUS
+async function checkVisitorStatus() {
+    if (!visitorToken || notified) return;
+
+    try {
+        const response = await fetch(
+            "http://192.168.1.12:5000/api/visitors"
+        );
+
+        const data = await response.json();
+
+        const visitor = (data.visitors || []).find(
+            v => v.token === visitorToken
+        );
+
+        if (!visitor) return;
+
+        if (visitor.status === "Serving") {
+            notified = true;
+
+            const counter = visitor.counter
+                ? "Counter " + visitor.counter
+                : "Please check the live display.";
+
+            sendVisitorNotification(
+                "Your Turn Is Now!",
+                "Token " + visitorToken + " is called. " + counter
+            );
+
+            clearInterval(notificationTimer);
+        }
+
+    } catch (error) {
+        console.error("Notification check error:", error);
+    }
+}
+
+// VISITOR REGISTRATION
+document.getElementById("registrationForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    // Request notification permission
+    if ("Notification" in window &&
+        Notification.permission === "default") {
+        await Notification.requestPermission();
+    }
+
+    const name = document.getElementById("visitorName").value;
+    const service = document.getElementById("service").value;
+
+    const result = document.getElementById("result");
+    const button = document.getElementById("registerButton");
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+
+    try {
+        const response = await fetch(
+            "http://192.168.1.12:5000/api/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    service: service
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Registration failed");
+        }
+
+        clearInterval(tokenTimer);
+        clearInterval(notificationTimer);
+
+        visitorToken = data.token;
+        notified = false;
+
+        result.innerHTML = `
+            <div style="
+                background:#eaf2ff;
+                padding:25px;
+                margin-top:20px;
+                border-radius:15px;
+                text-align:center;
+                border:2px solid #2563eb;
+            ">
+                <h2 style="color:#166534;">
+                    Registration Successful!
+                </h2>
+
+                <p>Your Queue Token Number</p>
+
+                <h1 style="
+                    font-size:48px;
+                    color:#2563eb;
+                    margin:20px 0;
+                ">
+                    ${data.token || "Token unavailable"}
+                </h1>
+
+                <p>Please remember your token number.</p>
+
+                <p id="remainingTime">
+                    Token visible for 60 seconds
+                </p>
+
+                <p style="color:#16834a;margin-top:12px;">
+                    Notification monitoring is active.
+                </p>
+            </div>
+        `;
+
+        let seconds = 60;
+        const countdown = document.getElementById("remainingTime");
+
+        tokenTimer = setInterval(function() {
+            seconds--;
+
+            if (seconds > 0) {
+                countdown.textContent =
+                    "Token visible for " + seconds + " seconds";
+            } else {
+                clearInterval(tokenTimer);
+                result.innerHTML = "";
+            }
+        }, 1000);
+
+        // Check visitor status every 5 seconds
+        notificationTimer = setInterval(
+            checkVisitorStatus,
+            5000
+        );
+
+        checkVisitorStatus();
+
+        document.getElementById("registrationForm").reset();
+
+    } catch (error) {
+        result.textContent =
+            "Registration failed. Please try again.";
+
+        console.error(error);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Generate My Token";
+    }
+});
+
+    </script>
+
+</body>
+</html>

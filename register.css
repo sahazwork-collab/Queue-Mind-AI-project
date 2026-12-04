@@ -1,0 +1,155 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef3ff;
+    min-height: 100vh;
+    padding: 45px 20px;
+    color: #172554;
+}
+
+.register-container {
+    max-width: 950px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.register-container > h1,
+.register-container > .subtitle {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.register-container h1 {
+    font-size: 38px;
+    color: #173f91;
+    margin-bottom: -18px;
+}
+
+.register-container h1 span {
+    color: #3978ed;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.qr-section,
+.register-card {
+    background: white;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(30, 64, 175, 0.08);
+}
+
+.qr-section {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-section h2,
+.register-card h2 {
+    color: #1746a2;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.qr-section p,
+.register-card > p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+#qrcode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#qrcode img,
+#qrcode canvas {
+    display: block;
+    max-width: 100%;
+}
+
+.register-card label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 18px 0 8px;
+    color: #334155;
+}
+
+.register-card input,
+.register-card select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dbe3f0;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    background: #f8faff;
+}
+
+.register-card input:focus,
+.register-card select:focus {
+    border-color: #3978ed;
+    background: white;
+}
+
+.register-card button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 9px;
+    background: #1746a2;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.register-card button:hover {
+    background: #2862c4;
+}
+
+#result {
+    margin-top: 20px;
+    text-align: center;
+    font-weight: 600;
+    color: #16834a;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .register-container {
+        grid-template-columns: 1fr;
+        max-width: 450px;
+    }
+
+    .register-container h1 {
+        font-size: 30px;
+    }
+
+    .qr-section,
+    .register-card {
+        padding: 25px;
+    }
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueMind AI - Queue Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7ff;
+            color: #172554;
+            padding: 30px 6%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        h1 span {
+            color: #5268e8;
+        }
+
+        .status {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .queue-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            color: #5268e8;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #5268e8;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #384bc4;
+        }
+
+        .complete-btn {
+            background: #16a34a;
+        }
+
+        .complete-btn:hover {
+            background: #15803d;
+        }
+
+        #message {
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #5268e8;
+        }
+
+        .queue-card h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: #5268e8;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media(max-width: 650px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .queue-card {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>QueueMind <span>AI</span></h1>
+        <p class="status">● Queue Dashboard</p>
+    </header>
+
+    <section class="summary">
+
+        <div class="card">
+            <h2 id="totalVisitors">0</h2>
+            <p>Total Visitors</p>
+        </div>
+
+        <div class="card">
+            <h2 id="waitingVisitors">0</h2>
+            <p>Waiting Visitors</p>
+        </div>
+
+        <div class="card">
+            <h2 id="nextToken">---</h2>
+            <p>Next Token</p>
+        </div>
+
+    </section>
+
+    <section class="actions">
+        <button onclick="callNext()">Call Next Visitor</button>
+
+        <button class="complete-btn" onclick="completeVisitor()">
+            Complete Current Visitor
+        </button>
+    </section>
+
+    <p id="message"></p>
+
+    <section class="queue-card">
+
+        <h2>Visitor Queue</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Visitor Name</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="queueTable">
+                <tr>
+                    <td colspan="4" class="empty">
+                        Loading visitors...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </section>
+
+    <script>
+
+        const API = "http://127.0.0.1:5000";
+
+        async function loadVisitors() {
+
+            try {
+
+                const response = await fetch(API + "/api/visitors");
+                const data = await response.json();
+
+                const visitors = data.visitors;
+
+                const waiting = visitors.filter(
+                    visitor => visitor.status === "Waiting"
+                );
+
+                document.getElementById("totalVisitors").textContent =
+                    data.total;
+
+                document.getElementById("waitingVisitors").textContent =
+                    waiting.length;
+
+                document.getElementById("nextToken").textContent =
+                    waiting.length > 0 ? waiting[0].token : "---";
+
+                const table = document.getElementById("queueTable");
+
+                table.innerHTML = "";
+
+                if (visitors.length === 0) {
+
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No visitors registered yet.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                visitors.forEach(visitor => {
+
+                    const row = document.createElement("tr");
+
+                    [
+                        visitor.token,
+                        visitor.name,
+                        visitor.service,
+                        visitor.status
+                    ].forEach(value => {
+
+                        const cell = document.createElement("td");
+
+                        cell.textContent = value;
+
+                        row.appendChild(cell);
+
+                    });
+
+                    table.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                document.getElementById("message").textContent =
+                    "Unable to connect to backend.";
+
+                console.log(error);
+
+            }
+
+        }
+
+
+        async function callNext() {
+
+            try {
+
+                const response = await fetch(API + "/api/call-next", {
+                    method: "POST"
+                });
+
+                const data = await response.json();
+
+                document.getElementById("message").textContent =
+                    data.message;
+
+                await loadVisitors();
+
+            } catch (error) {
+
+                document.getElementById("message").textContent =
+                    "Unable to call next visitor.";
+
+            }
+
+        }
+
+
+        async function completeVisitor() {
+
+            try {
+
+                const response = await fetch(API + "/api/complete", {
+                    method: "POST"
+                });
+
+                const data = await response.json();
+
+                document.getElementById("message").textContent =
+                    data.message;
+
+                await loadVisitors();
+
+            } catch (error) {
+
+                document.getElementById("message").textContent =
+                    "Unable to complete visitor.";
+
+            }
+
+        }
+
+
+        loadVisitors();
+
+        setInterval(loadVisitors, 3000);
+
+    </script>
+
+</body>
+</html>
