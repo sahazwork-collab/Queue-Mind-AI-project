@@ -59,6 +59,21 @@ def create_table():
 
     conn.commit()
     conn.close()
+    return jsonify({
+    "message": "Registration successful!",
+    "token": token,
+    "name": name,
+    "service": service,
+    "status": "Waiting",
+    "priority": priority,
+    "visitor": {
+        "token": token,
+        "name": name,
+        "service": service,
+        "status": "Waiting",
+        "priority": priority
+    }
+}), 201
 
 
 create_table()
