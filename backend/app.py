@@ -29,7 +29,8 @@ def create_table():
             registered_at TEXT,
             started_at TEXT,
             completed_at TEXT,
-            priority TEXT DEFAULT 'Normal'
+            priority TEXT DEFAULT 'Normal',
+            counter INTEGER
         )
     """)
 
@@ -39,41 +40,22 @@ def create_table():
         ).fetchall()
     ]
 
-    for column in [
-    "registered_at",
-    "started_at",
-    "completed_at",
-    "priority",
-    "counter"
-]:
+    migrations = {
+        "registered_at": "TEXT",
+        "started_at": "TEXT",
+        "completed_at": "TEXT",
+        "priority": "TEXT DEFAULT 'Normal'",
+        "counter": "INTEGER"
+    }
+
+    for column, column_type in migrations.items():
         if column not in columns:
-            if column == "priority":
-             conn.execute(
-        "ALTER TABLE visitors ADD COLUMN priority TEXT" \
-        " DEFAULT 'Normal'"
-    )
-            elif column == "counter":
-             conn.execute(
-        "ALTER TABLE visitors ADD COLUMN counter INTEGER"
-    )
+            conn.execute(
+                f"ALTER TABLE visitors ADD COLUMN {column} {column_type}"
+            )
 
     conn.commit()
     conn.close()
-    return jsonify({
-    "message": "Registration successful!",
-    "token": token,
-    "name": name,
-    "service": service,
-    "status": "Waiting",
-    "priority": priority,
-    "visitor": {
-        "token": token,
-        "name": name,
-        "service": service,
-        "status": "Waiting",
-        "priority": priority
-    }
-}), 201
 
 
 create_table()
@@ -179,14 +161,14 @@ def queue():
     })
 
 
-# REGISTER VISITOR WITH PRIORITY
+# REGISTER VISITOR
 @app.route("/api/register", methods=["POST"])
 def register():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
 
-    name = data.get("name", "").strip()
-    service = data.get("service", "").strip()
-    priority = data.get("priority", "Normal").strip()
+    name = str(data.get("name", "")).strip()
+    service = str(data.get("service", "")).strip()
+    priority = str(data.get("priority", "Normal")).strip()
 
     allowed_priorities = ["Emergency", "High", "Normal"]
 
@@ -226,6 +208,11 @@ def register():
 
     return jsonify({
         "message": "Registration successful!",
+        "token": token,
+        "name": name,
+        "service": service,
+        "status": "Waiting",
+        "priority": priority,
         "visitor": {
             "token": token,
             "name": name,
@@ -349,7 +336,6 @@ def predict_wait():
 # AI CROWD PREDICTION
 @app.route("/api/crowd-prediction")
 def crowd_prediction():
-
     conn = get_db()
 
     waiting = conn.execute("""
@@ -369,11 +355,9 @@ def crowd_prediction():
     if total_active <= 5:
         crowd_level = "Low"
         recommendation = "Queue is under control."
-
     elif total_active <= 15:
         crowd_level = "Medium"
         recommendation = "Moderate crowd. Monitor the queue."
-
     else:
         crowd_level = "High"
         recommendation = "High crowd. Consider opening another counter."
@@ -386,17 +370,17 @@ def crowd_prediction():
         "recommendation": recommendation,
         "prediction_method": "Live queue analysis"
     })
+
+
 # AUTOMATIC COUNTER ALLOCATION
 @app.route("/api/counters")
 def get_counters():
-
     conn = get_db()
     conn.row_factory = sqlite3.Row
 
     counters = []
 
     for counter_number in range(1, 4):
-
         visitor = conn.execute("""
             SELECT token, name, priority
             FROM visitors
@@ -427,23 +411,11 @@ def get_counters():
     return jsonify({"counters": counters})
 
 
+# ALLOCATE COUNTER
 @app.route("/api/allocate-counter", methods=["POST"])
 def allocate_counter():
-
     conn = get_db()
     conn.row_factory = sqlite3.Row
-
-    columns = [
-        row[1] for row in conn.execute(
-            "PRAGMA table_info(visitors)"
-        ).fetchall()
-    ]
-
-    if "counter" not in columns:
-        conn.execute(
-            "ALTER TABLE visitors ADD COLUMN counter INTEGER"
-        )
-        conn.commit()
 
     visitor = conn.execute("""
         SELECT * FROM visitors
@@ -500,10 +472,11 @@ def allocate_counter():
         "visitor": visitor["name"],
         "priority": visitor["priority"]
     })
+
+
 # DAILY QUEUE ANALYTICS
 @app.route("/api/daily-analytics")
 def daily_analytics():
-
     conn = get_db()
     conn.row_factory = sqlite3.Row
 
